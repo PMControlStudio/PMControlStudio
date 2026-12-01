@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {earnedValue}=require('./earned-value');
+const {reconcile}=require('./boq-reconciliation');
+const {classify}=require('./action-register');
+assert.deepEqual(earnedValue({pv:100,ev:80,ac:90,bac:1000}),{sv:-20,cv:-10,spi:0.8,cpi:80/90,eac:1125});
+assert.equal(earnedValue({pv:0,ev:0,ac:0,bac:0}).spi,null);
+assert.throws(()=>earnedValue({pv:-1,ev:0,ac:0,bac:0}));
+assert.deepEqual(reconcile([{id:'A',qty:2,rate:5}],[{id:'A',qty:3,rate:5},{id:'B',qty:1,rate:7}]),[{id:'A',baseline:10,current:15,variance:5,status:'changed'},{id:'B',baseline:0,current:7,variance:7,status:'added'}]);
+assert.equal(reconcile([{id:'A',qty:2,rate:5}],[])[0].status,'removed');
+assert.throws(()=>reconcile([{id:'A',qty:2,rate:5},{id:'A',qty:2,rate:5}],[]));
+assert.deepEqual(classify([{due:'2026-11-30',status:'open'},{due:'2026-12-01',status:'open'},{due:'2026-12-02',status:'closed'}],'2026-12-01').map(a=>a.flag),['overdue','due-today','closed']);
+assert.throws(()=>classify([{due:'2026-02-30',status:'open'}],'2026-12-01'));
+console.log('All checks passed');
